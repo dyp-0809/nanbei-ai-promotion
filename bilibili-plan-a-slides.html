@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方案 A 演示课件｜2026 GPT + Gemini + Cursor 全家桶选型指南</title>
+  <style>
+    :root {
+      --bg-canvas: #e9e5d9;
+      --bg-paper: #f7f5ee;
+      --bg-card: #fffefa;
+      --bg-muted: #efede3;
+      --ink-primary: #242420;
+      --ink-secondary: #56554c;
+      --ink-muted: #68675e;
+      --line-soft: #d3d0c5;
+      --accent-lime: #dcf487;
+      --accent-orange: #ff6a36;
+      --accent-green-ink: #1e4b2b;
+      --accent-green-bg: #e7f5df;
+      --accent-amber-ink: #7a3b12;
+      --accent-amber-bg: #fff1df;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --shadow-hard: 0.25rem 0.25rem 0 var(--ink-primary);
+      --shadow-sm: 0.15rem 0.15rem 0 var(--ink-primary);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      place-items: center;
+      padding: clamp(0.75rem, 2vw, 1.5rem);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.5;
+      text-align: start;
+      overflow-x: hidden;
+    }
+
+    body.clean-mode {
+      padding: 0;
+      background-color: var(--bg-paper);
+      grid-template-rows: 1fr;
+    }
+
+    .deck-shell {
+      inline-size: min(100%, 76rem);
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    body.clean-mode .deck-shell {
+      inline-size: min(100dvw, calc(100dvh * 16 / 9));
+      gap: 0;
+    }
+
+    .stage-frame {
+      position: relative;
+      inline-size: 100%;
+      aspect-ratio: 16 / 9;
+      min-block-size: 28rem;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, rgba(36, 36, 32, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36, 36, 32, 0.04) 1px, transparent 1px);
+      background-size: 2rem 2rem;
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      padding: clamp(1.25rem, 2.8vw, 2.5rem);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1rem;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    body.clean-mode .stage-frame {
+      border-radius: 0;
+      border-width: 0;
+      box-shadow: none;
+    }
+
+    .stage-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block-end: 0.65rem;
+      border-block-end: 1.5px solid var(--line-soft);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+    }
+
+    .brand-dot {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border-radius: 0.2rem;
+      background-color: var(--accent-orange);
+      border: 1.5px solid var(--ink-primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.7rem;
+      background-color: var(--accent-lime);
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slide-content {
+      display: grid;
+      align-content: center;
+      gap: 1.1rem;
+      min-block-size: 0;
+    }
+
+    .slide-content[hidden] {
+      display: none;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--ink-primary);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 1rem + 1.4vw, 2.2rem);
+      font-weight: 850;
+      letter-spacing: -0.015em;
+    }
+
+    .highlight-mark {
+      display: inline-block;
+      padding: 0.1rem 0.55rem;
+      background-color: var(--accent-lime);
+      border: 2px solid var(--ink-primary);
+      border-radius: 0.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .highlight-orange {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      background-color: var(--accent-orange);
+      color: var(--ink-primary);
+      border: 2px solid var(--ink-primary);
+      border-radius: 0.5rem;
+    }
+
+    .lead-copy {
+      font-size: clamp(0.95rem, 0.85rem + 0.45vw, 1.2rem);
+      max-inline-size: 62ch;
+      line-height: 1.55;
+    }
+
+    /* Slide 0 Cover Layout */
+    .cover-grid {
+      display: grid;
+      gap: 1.35rem;
+      justify-items: start;
+    }
+
+    .cover-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2rem;
+      padding: 0.3rem 0.75rem;
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background-color: var(--bg-card);
+    }
+
+    .pill-tag--lime {
+      background-color: var(--accent-lime);
+    }
+
+    .pill-tag--orange {
+      background-color: var(--accent-orange);
+    }
+
+    .trio-cards {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.05rem 1.15rem;
+      display: grid;
+      gap: 0.55rem;
+      align-content: start;
+      min-inline-size: 0;
+    }
+
+    .card-subgrid-host {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card-subgrid {
+      grid-row: span 3;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      grid-template-rows: subgrid;
+      gap: 0.65rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.1rem 1.15rem;
+      min-inline-size: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
+      font-weight: 800;
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 750;
+      border: 1.5px solid var(--ink-primary);
+      background-color: var(--bg-muted);
+      white-space: nowrap;
+    }
+
+    .card-badge--lime {
+      background-color: var(--accent-lime);
+    }
+
+    .card-badge--orange {
+      background-color: var(--accent-orange);
+    }
+
+    .card-badge--green {
+      background-color: var(--accent-green-bg);
+      color: var(--accent-green-ink);
+      border-color: #6ea87e;
+    }
+
+    .card-body {
+      font-size: clamp(0.88rem, 0.82rem + 0.3vw, 1rem);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .card-foot-note {
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.45rem;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--line-soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .two-col-grid {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .tier-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .tier-item {
+      padding: 0.65rem 0.8rem;
+      border: 1.5px solid var(--line-soft);
+      border-radius: 0.55rem;
+      background-color: var(--bg-paper);
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .tier-item--featured {
+      background-color: var(--accent-lime);
+      border: 2px solid var(--ink-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tier-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tier-desc {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* Slide 4 Semantic Table */
+    .table-wrap {
+      inline-size: 100%;
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.86rem, 0.8rem + 0.25vw, 0.98rem);
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.65rem 1rem;
+      font-weight: 800;
+      background-color: var(--accent-lime);
+      border-block-end: 2px solid var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.9rem;
+      border-block-end: 1px solid var(--line-soft);
+      text-align: start;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    thead th {
+      background-color: var(--bg-muted);
+      font-weight: 800;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      border-block-end: 1.5px solid var(--ink-primary);
+    }
+
+    tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    .combo-pill {
+      display: inline-block;
+      padding: 0.18rem 0.5rem;
+      border-radius: 0.35rem;
+      border: 1.5px solid var(--ink-primary);
+      background-color: var(--bg-paper);
+      font-weight: 750;
+      font-size: 0.85em;
+    }
+
+    .combo-pill--lime {
+      background-color: var(--accent-lime);
+    }
+
+    /* Slide 5 Steps + Safety */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .step-box {
+      padding: 0.85rem 1rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      inline-size: 2rem;
+      min-block-size: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 0.45rem;
+      background-color: var(--accent-orange);
+      border: 1.5px solid var(--ink-primary);
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .safety-banner {
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #cba777;
+      background-color: var(--accent-amber-bg);
+      color: var(--accent-amber-ink);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    /* Slide 6 Closing */
+    .closing-box {
+      inline-size: 100%;
+      padding: clamp(1.25rem, 2.5vw, 2.25rem);
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      display: grid;
+      gap: 1.15rem;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .closing-box p {
+      text-align: center;
+    }
+
+    .scene-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.65rem;
+    }
+
+    .outro-grid {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .store-window {
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .store-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.8rem;
+      background-color: var(--accent-lime);
+      border-block-end: 1.5px solid var(--ink-primary);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .store-shot-crop {
+      inline-size: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background-color: #f7f5ee;
+    }
+
+    .store-shot-crop img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .store-caption {
+      padding: 0.55rem 0.85rem;
+      border-block-start: 1.5px solid var(--ink-primary);
+      background-color: var(--bg-paper);
+      font-size: 0.82rem;
+      font-weight: 650;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block-start: 0.55rem;
+      border-block-start: 1.5px solid var(--line-soft);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Presenter Control Dock */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.clean-mode .control-bar,
+    body.clean-mode .notes-drawer {
+      display: none;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 2.5rem;
+      padding: 0.4rem 0.9rem;
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 0.5rem;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-lime);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn[aria-pressed="true"],
+    .btn--primary {
+      background-color: var(--accent-orange);
+    }
+
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    :where(button, a, [tabindex]):focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 3px;
+    }
+
+    .slide-counter {
+      font-size: 0.9rem;
+      font-weight: 800;
+      min-inline-size: 4.5rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      padding: 0.95rem 1.15rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .notes-drawer[hidden] {
+      display: none;
+    }
+
+    .notes-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-amber-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .notes-text {
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+      line-height: 1.65;
+    }
+
+    .clean-hint {
+      position: fixed;
+      inset-block-end: 0.85rem;
+      inset-inline-end: 0.85rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 0.45rem;
+      background-color: rgba(36, 36, 32, 0.82);
+      color: #fffefa;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    body.clean-mode .clean-hint.is-visible {
+      opacity: 1;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .trio-cards,
+      .card-subgrid-host,
+      .two-col-grid,
+      .steps-row,
+      .outro-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-frame {
+        aspect-ratio: auto;
+        min-block-size: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn,
+      .clean-hint {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck-shell">
+    <section class="stage-frame" aria-label="方案A视频演示幻灯片舞台">
+      <header class="stage-topbar">
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>南北 AI · 工具选型实验室</span>
+        </div>
+        <div class="slide-kicker" id="slide-kicker">封面预览（可截图用作 B 站封面）</div>
+      </header>
+
+      <!-- Slide 0: Cover -->
+      <article class="slide-content" data-slide="0" data-kicker="封面预览 · 16:9 截图可直接做 B 站封面">
+        <div class="cover-grid">
+          <div class="cover-pill-row">
+            <span class="pill-tag pill-tag--lime">2026 最新选型避坑</span>
+            <span class="pill-tag pill-tag--orange">3 分钟省钱不踩雷</span>
+            <span class="pill-tag">全程科普 · 无广无套路</span>
+          </div>
+          <h1 class="hero-title">
+            别乱花冤枉钱！<br>
+            <span class="highlight-mark">GPT + Gemini + Cursor</span> 怎么选才不亏？
+          </h1>
+          <div class="trio-cards">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">ChatGPT</h2>
+                <span class="card-badge card-badge--lime">全能主力</span>
+              </div>
+              <p class="card-body">Go / Plus / Pro 档位拆解，以及 Codex 代码协作定位</p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Google Gemini</h2>
+                <span class="card-badge">科研吞吐</span>
+              </div>
+              <p class="card-body">Pro 与 Ultra 高阶方案差异，长文档论文效率对比</p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Cursor</h2>
+                <span class="card-badge card-badge--orange">工程代码</span>
+              </div>
+              <p class="card-body">为什么写项目不能只靠网页聊天，工程效率差在哪</p>
+            </div>
+          </div>
+          <p class="lead-copy"><strong>4 类人群直接抄作业表</strong> + <strong>不交账号密码的自助激活安全避坑</strong></p>
+        </div>
+      </article>
+
+      <!-- Slide 1: Hook & 4-grid overview -->
+      <article class="slide-content" data-slide="1" data-kicker="00:00 – 00:15 · 痛点开场与总览" hidden>
+        <h2 class="section-title">90% 的钱都花在 <span class="highlight-mark">买贵了</span> 或 <span class="highlight-orange">买错了</span></h2>
+        <p class="lead-copy">一上来开最贵顶配用不满一半，或者买了网页对话模型才发现写项目还是卡壳？两分钟用一张结构图彻底理清。</p>
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">01 三巨头分工逻辑</h3>
+              <span class="card-badge">核心前提</span>
+            </div>
+            <p class="card-body">GPT、Gemini、Cursor 不是谁取代谁，看懂各自最强的使用场景。</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">02 档位陷阱拆解</h3>
+              <span class="card-badge card-badge--lime">省钱重点</span>
+            </div>
+            <p class="card-body">Go / Plus / Pro 以及 Gemini Pro 与 Ultra，到底差在哪些高频功能。</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">03 四类人群抄作业</h3>
+              <span class="card-badge card-badge--green">建议收藏</span>
+            </div>
+            <p class="card-body">学生办公、科研论文、程序员、重度创作者的最小高性价比组合。</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">04 自助激活安全线</h3>
+              <span class="card-badge card-badge--orange">防坑指南</span>
+            </div>
+            <p class="card-body">没有外币卡时，怎么挑不用交出私人密码的安全自助开通方式。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 2: Trio Roles -->
+      <article class="slide-content" data-slide="2" data-kicker="00:15 – 00:45 · 工具分工对比" hidden>
+        <h2 class="section-title">它们不是替代关系，而是 <span class="highlight-mark">各管一摊</span></h2>
+        <div class="card-subgrid-host">
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">ChatGPT</h3>
+              <span class="card-badge card-badge--lime">全能军师</span>
+            </div>
+            <p class="card-body">综合逻辑推理、日常文案策划、看图读表格，配合 Codex 可处理高强度编码辅助任务。</p>
+            <div class="card-foot-note">适合：几乎所有高频对话与综合思考场景</div>
+          </section>
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">Google Gemini</h3>
+              <span class="card-badge">资料吞吐</span>
+            </div>
+            <p class="card-body">超长上下文优势明显，几十页 PDF 文献、长资料对比总结，以及多模态理解非常顺滑。</p>
+            <div class="card-foot-note">适合：读论文、整理海量材料、Google 办公流</div>
+          </section>
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">Cursor</h3>
+              <span class="card-badge card-badge--orange">代码引擎</span>
+            </div>
+            <p class="card-body">直接驻留在代码编辑器内，读取整个仓库上下文、跨文件修改与终端联动，而非单段粘贴。</p>
+            <div class="card-foot-note">适合：真正在开发项目、改前端或写工程代码</div>
+          </section>
+        </div>
+      </article>
+
+      <!-- Slide 3: Tiers Breakdown -->
+      <article class="slide-content" data-slide="3" data-kicker="00:45 – 01:20 · 会员档位拆解" hidden>
+        <h2 class="section-title">档位怎么选？从你 <span class="highlight-mark">每天真实用量</span> 出发</h2>
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">ChatGPT 梯度对照</h3>
+              <span class="card-badge">按强度选</span>
+            </div>
+            <ul class="tier-list">
+              <li class="tier-item">
+                <div class="tier-name"><span>Go 入门档</span><span class="card-badge">轻量尝鲜</span></div>
+                <p class="tier-desc">每天只问几个问题、润色文字、轻度查资料，预算优先选它就够。</p>
+              </li>
+              <li class="tier-item tier-item--featured">
+                <div class="tier-name"><span>Plus 主力档</span><span class="card-badge card-badge--orange">绝大多数人首选</span></div>
+                <p class="tier-desc">高频问答、文件解析、图像与日常脚本辅助，功能最均衡、性价比最高。</p>
+              </li>
+              <li class="tier-item">
+                <div class="tier-name"><span>Pro / Codex 高阶档</span><span class="card-badge">重度专业</span></div>
+                <p class="tier-desc">连续自动化任务、超高额度消耗或重度编程工作流再考虑升级。</p>
+              </li>
+            </ul>
+          </section>
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">Gemini &amp; Cursor 选择逻辑</h3>
+              <span class="card-badge">避免重复花钱</span>
+            </div>
+            <ul class="tier-list">
+              <li class="tier-item tier-item--featured">
+                <div class="tier-name"><span>Gemini Pro</span><span class="card-badge card-badge--green">科研学习够用</span></div>
+                <p class="tier-desc">满足常规长论文精读、文献对比与日常研究任务，不必一上来追顶配。</p>
+              </li>
+              <li class="tier-item">
+                <div class="tier-name"><span>Gemini Ultra 高配方案</span><span class="card-badge">重度科研/多模态</span></div>
+                <p class="tier-desc">需要更高配额、高频大文件吞吐与重负载工作流时再升级。</p>
+              </li>
+              <li class="tier-item">
+                <div class="tier-name"><span>Cursor（独立预算）</span><span class="card-badge card-badge--orange">开发者必留</span></div>
+                <p class="tier-desc">经常写项目就把预算优先给 Cursor，不要拿网页对话版硬替专业编辑器。</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- Slide 4: 4 Personas Matrix -->
+      <article class="slide-content" data-slide="4" data-kicker="01:20 – 01:45 · 4 类人群直接抄作业（建议截屏）" hidden>
+        <h2 class="section-title">4 类人群黄金搭配表 <span class="highlight-mark">建议截屏保存</span></h2>
+        <div class="table-wrap">
+          <table>
+            <caption>按核心痛点匹配最小高性价比组合，不花冤枉钱</caption>
+            <thead>
+              <tr>
+                <th scope="col">你的主要场景</th>
+                <th scope="col">推荐组合方案</th>
+                <th scope="col">核心省钱逻辑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>学生党 / 日常轻办公</strong></td>
+                <td><span class="combo-pill combo-pill--lime">ChatGPT Go 或 Plus</span></td>
+                <td>先用单主力覆盖日常问答、报告和表格，不盲目同时开多家</td>
+              </tr>
+              <tr>
+                <td><strong>论文党 / 文献资料整理</strong></td>
+                <td><span class="combo-pill combo-pill--lime">Gemini Pro</span> + <span class="combo-pill">ChatGPT 辅助</span></td>
+                <td>Gemini 消化长 PDF 与文献综述，ChatGPT 辅助改写逻辑与表达</td>
+              </tr>
+              <tr>
+                <td><strong>程序员 / 独立开发者</strong></td>
+                <td><span class="combo-pill combo-pill--lime">Cursor 主力</span> + <span class="combo-pill">ChatGPT / Gemini</span></td>
+                <td>Cursor 负责全仓库改代码，网页端负责查文档、定架构与排错</td>
+              </tr>
+              <tr>
+                <td><strong>重度创作者 / 多项目并行</strong></td>
+                <td><span class="combo-pill">ChatGPT Pro/Codex</span> + <span class="combo-pill">Gemini Ultra</span> + <span class="combo-pill">Cursor</span></td>
+                <td>仅在日均消耗极高、多任务并发时组合顶配，按实际负载调整</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Slide 5: Safe Self-Activation -->
+      <article class="slide-content" data-slide="5" data-kicker="02:27 – 03:07 · 自助开通与安全 3 条底线" hidden>
+        <h2 class="section-title">没有外币卡怎么开通？按顺序盯紧 <span class="highlight-mark">3 条安全底线</span></h2>
+        <div class="card-subgrid-host">
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">01 先看清适用条件</h3>
+              <span class="card-badge">开通前</span>
+            </div>
+            <p class="card-body">激活前核对清楚是否需自备账号、适用地区、网络环境要求与有效期，确认符合后再选对应方案。</p>
+            <div class="card-foot-note">先核对条件，再决定选哪一档</div>
+          </section>
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">02 优先自助不交密码</h3>
+              <span class="card-badge card-badge--lime">更安全</span>
+            </div>
+            <p class="card-body">优先选卡密自助或自助激活通道，全程在自己手里完成兑换，不用把私人密码交给他人，聊天记录更安全。</p>
+            <div class="card-foot-note">自己动手激活，账号隐私不外泄</div>
+          </section>
+          <section class="card-subgrid">
+            <div class="card-head">
+              <h3 class="card-title">03 开 2FA 并留好凭据</h3>
+              <span class="card-badge card-badge--orange">防丢号</span>
+            </div>
+            <p class="card-body">开通后顺手开启 2FA 两步验证保护账号，保存好订单号与查询方式；发截图问询前记得遮挡密码和验证码。</p>
+            <div class="card-foot-note">留好订单凭据，问询注意打码隐私</div>
+          </section>
+        </div>
+        <div class="safety-banner">
+          合规提示：以上仅作主流 AI 工具功能定位与安全使用科普；所有第三方服务均不代表品牌官方授权，使用前请确保符合自身所在地区的网络及合规使用要求。
+        </div>
+      </article>
+
+      <!-- Slide 6: Outro CTA + Storefront -->
+      <article class="slide-content" data-slide="6" data-kicker="03:07 – 03:43 · 结尾互动引导与主站店铺展示" hidden>
+        <h2 class="section-title">欢迎在评论区交流 · <span class="highlight-mark">附主站店铺主页展示</span></h2>
+        <div class="outro-grid">
+          <div class="store-window">
+            <div class="store-chrome">
+              <span>https://nanbei-ai.store/</span>
+              <span class="card-badge">主站主页</span>
+            </div>
+            <div class="store-shot-crop">
+              <img src="screenshots/main-home-2026-11-27.png" alt="南北AI店铺主站主页界面展示">
+            </div>
+            <div class="store-caption">
+              <span>主站网址：<strong>https://nanbei-ai.store/</strong></span>
+              <span>个人自营 · 非官方授权</span>
+            </div>
+          </div>
+          <div class="card">
+            <span class="pill-tag pill-tag--lime" style="justify-self:start;">评论区互动 · 帮你看搭配</span>
+            <h3 class="card-title">你平时最常用 AI 做什么？</h3>
+            <div class="scene-chips">
+              <span class="pill-tag">写代码 / 做项目</span>
+              <span class="pill-tag pill-tag--lime">读论文 / 写报告</span>
+              <span class="pill-tag pill-tag--orange">日常办公 / 创作</span>
+            </div>
+            <p class="card-body">把你的<strong>高频场景 + 纠结的档位</strong>发在评论区，看到都会帮你参谋；自营主站网址 <strong>https://nanbei-ai.store/</strong>，欢迎<strong>点赞收藏 + 站内私信交流</strong>。</p>
+          </div>
+        </div>
+      </article>
+
+      <footer class="stage-footer">
+        <span>键盘快捷键：← / → 翻页 · N 开关提词器 · H 纯净录屏模式 · F 全屏</span>
+        <span id="stage-page-label">第 1 / 7 页（封面）</span>
+      </footer>
+    </section>
+
+    <nav class="control-bar" aria-label="课件翻页与录屏控制">
+      <div class="control-group">
+        <button type="button" class="btn" id="btn-prev">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          上一页
+        </button>
+        <span class="slide-counter" id="slide-counter">1 / 7</span>
+        <button type="button" class="btn btn--primary" id="btn-next">
+          下一页
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="control-group">
+        <button type="button" class="btn" id="btn-notes" aria-pressed="true" aria-controls="notes-drawer">提词器 (N)</button>
+        <button type="button" class="btn" id="btn-clean" aria-pressed="false">纯净录屏 (H)</button>
+        <button type="button" class="btn" id="btn-fullscreen">全屏 (F)</button>
+      </div>
+    </nav>
+
+    <aside class="notes-drawer" id="notes-drawer" aria-label="当前页口播提词器">
+      <span class="notes-label" id="notes-label">口播参考台词 · 封面页</span>
+      <p class="notes-text" id="notes-text"></p>
+    </aside>
+
+    <div class="visually-hidden" id="live-announcer" aria-live="polite"></div>
+  </main>
+
+  <div class="clean-hint" id="clean-hint" aria-hidden="true">已进入纯净录屏模式 · 按 H 恢复控制栏 · ← / → 翻页</div>
+
+  <script>
+    (() => {
+      'use strict';
+      const slides = Array.from(document.querySelectorAll('.slide-content'));
+      const kickerEl = document.getElementById('slide-kicker');
+      const pageLabelEl = document.getElementById('stage-page-label');
+      const counterEl = document.getElementById('slide-counter');
+      const notesDrawer = document.getElementById('notes-drawer');
+      const notesLabelEl = document.getElementById('notes-label');
+      const notesTextEl = document.getElementById('notes-text');
+      const announcerEl = document.getElementById('live-announcer');
+      const cleanHintEl = document.getElementById('clean-hint');
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnNotes = document.getElementById('btn-notes');
+      const btnClean = document.getElementById('btn-clean');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+
+      const scripts = [
+        '【封面页建议】打开“纯净录屏 (H)”+“全屏 (F)”后直接截图，就是一张 16:9 高对比 B 站视频封面；录正片时从下一页（第 2 页）开始录制即可。',
+        '【第 1 幕 痛点开场】很多人想用 AI 提效，结果一上来直接开最贵的会员，用了一个月发现一半功能用不上；要么买了网页版聊天模型，才发现真写项目代码时，还是得换专用编辑器。今天两分多钟一次理清：三巨头分工、档位陷阱、四类人群抄作业，最后附上安全自助开通指南。',
+        '【第 2 幕 工具分工】先搞清一个最容易踩的坑：这三个工具并不是谁取代谁，而是各管一摊。网页端的 ChatGPT 更像全能军师，逻辑推理、改方案、日常问答和配合 Codex 写代码都很稳；Gemini 强在超长上下文和多模态消化，丢几十页 PDF 文献或长资料进去梳理非常顺滑；而只要你正经写工程代码，Cursor 直接驻留在编辑器里读懂整个仓库，比来回复制粘贴快得多。',
+        '【第 3 幕 档位拆解】选完工具再看档位，90% 的冤枉钱都花在买贵了上。ChatGPT 里日常轻问选 Go 入门档就够；高频问答读文件选 Plus 主力档性价比最高；重度工作流再看 Pro / Codex。Gemini 日常读论文选 Pro 档已经够顺手，重度研究再考虑 Ultra；经常写项目代码，预算务必优先留给 Cursor。',
+        '【第 4 幕 四类人抄作业】不想逐个研究参数直接按表截屏：学生党和轻办公单开 ChatGPT Go 或 Plus；论文科研党用 Gemini Pro 主力读文献配 ChatGPT 辅助润色；程序员和独立开发用 Cursor 改项目配网页端 AI 查架构；重度并行创作者再按真实负载组合高配方案。',
+        '【第 5 幕 3 条安全底线】最后说说没有外币卡怎么开通比较稳妥，按顺序盯紧这三条安全底线：第一条，先看清适用条件，核对需不需要自备账号、适用地区、网络环境和有效期；第二条，优先选自助卡密或自助激活通道，全程自己完成兑换，不用交出私人密码；第三条，激活后顺手开启两步验证保护账号，保存好订单凭据，后续售后发截图前记得遮挡密码和验证码。',
+        '【第 6 幕 互动与主站展示】你平时最常用 AI 写代码、读论文，还是日常办公？把高频场景和纠结的档位打在评论区，看到都会帮你参谋。顺带一提，画面里就是我自营的南北 AI 主站店铺，里面按工具分好了类，地址是屏幕上的 nanbei-ai 点 store。提醒大家按刚刚那三条底线先核对适用条件，店铺不代表官方授权，欢迎点赞收藏并站内私信交流，下期见。'
+      ];
+
+      let index = 0;
+      let cleanHintTimer = null;
+
+      function render() {
+        slides.forEach((el, i) => {
+          el.hidden = i !== index;
+        });
+
+        const active = slides[index];
+        const total = slides.length;
+        const kicker = active.getAttribute('data-kicker') || '';
+
+        kickerEl.textContent = kicker;
+        counterEl.textContent = `${index + 1} / ${total}`;
+        pageLabelEl.textContent = index === 0
+          ? `第 1 / ${total} 页（封面）`
+          : `第 ${index + 1} / ${total} 页（正片第 ${index} 幕）`;
+
+        notesLabelEl.textContent = index === 0
+          ? '口播参考台词 · 封面页'
+          : `口播参考台词 · 第 ${index} 幕`;
+        notesTextEl.textContent = scripts[index] || '';
+
+        btnPrev.disabled = index === 0;
+        btnNext.disabled = index === total - 1;
+        announcerEl.textContent = `已切换到第 ${index + 1} 页，共 ${total} 页`;
+      }
+
+      function step(delta) {
+        const next = Math.min(Math.max(index + delta, 0), slides.length - 1);
+        if (next !== index) {
+          index = next;
+          render();
+        }
+      }
+
+      function toggleNotes() {
+        const isOpen = !notesDrawer.hidden;
+        notesDrawer.hidden = isOpen;
+        btnNotes.setAttribute('aria-pressed', String(!isOpen));
+      }
+
+      function toggleCleanMode() {
+        const next = !document.body.classList.contains('clean-mode');
+        document.body.classList.toggle('clean-mode', next);
+        btnClean.setAttribute('aria-pressed', String(next));
+        if (cleanHintTimer) clearTimeout(cleanHintTimer);
+        if (next) {
+          cleanHintEl.classList.add('is-visible');
+          cleanHintTimer = setTimeout(() => {
+            cleanHintEl.classList.remove('is-visible');
+          }, 2600);
+        } else {
+          cleanHintEl.classList.remove('is-visible');
+        }
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {
+          // Browser restricted fullscreen outside user gesture or iframe
+        }
+      }
+
+      btnPrev.addEventListener('click', () => step(-1));
+      btnNext.addEventListener('click', () => step(1));
+      btnNotes.addEventListener('click', toggleNotes);
+      btnClean.addEventListener('click', toggleCleanMode);
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          step(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'n' || e.key === 'N') {
+          toggleNotes();
+        } else if (e.key === 'h' || e.key === 'H') {
+          toggleCleanMode();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === 'Escape' && document.body.classList.contains('clean-mode')) {
+          toggleCleanMode();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
