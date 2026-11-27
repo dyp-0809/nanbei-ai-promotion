@@ -1,0 +1,58 @@
+/* 常用入口悬浮按钮与撞色弹窗样式（版本 C2） */
+html.nb-store #nb-quick-dock{position:fixed;right:var(--nb-dock-right,20px);bottom:var(--nb-dock-bottom,84px);z-index:1045;font-family:inherit;max-width:calc(100vw - 16px)}
+html.nb-store .nb-dock-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:var(--nb-dock-w,auto);min-height:44px;padding:9px 12px;border:1.5px solid #242420;border-radius:9px;background:#dcf487;color:#242420;font-size:13px;font-weight:800;line-height:1.2;letter-spacing:.3px;box-shadow:3px 3px 0 #242420;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 140ms ease,box-shadow 140ms ease,background-color 140ms ease}
+html.nb-store .nb-dock-ico{width:16px;height:16px;flex:0 0 16px}
+html.nb-store .nb-dock-caret{width:14px;height:14px;flex:0 0 14px;transition:transform 180ms ease}
+html.nb-store .nb-dock-btn[aria-expanded=true]{background:#fffefa;box-shadow:2px 2px 0 #242420}
+html.nb-store .nb-dock-btn[aria-expanded=true] .nb-dock-caret{transform:rotate(180deg)}
+@media(hover:hover){html.nb-store .nb-dock-btn:hover{background:#d1ee70;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #242420}
+html.nb-store .nb-dock-btn[aria-expanded=true]:hover{background:#f7f5ee}
+}
+html.nb-store .nb-dock-btn:active{transform:translate(1px,1px);box-shadow:none}
+html.nb-store #nb-quick-panel{box-sizing:border-box;width:min(296px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(480px,var(--nb-panel-maxh,calc(100vh - 130px)));max-height:min(480px,var(--nb-panel-maxh,calc(100dvh - 130px)));padding:0;border:2px solid #242420;border-radius:15px;background:#fffefa;color:#242420;box-shadow:4px 4px 0 #242420;transform-origin:bottom right;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+@supports not selector(:popover-open){html.nb-store #nb-quick-panel:not(.is-open){display:none}
+}
+@supports (position-area:block-start){html.nb-store #nb-quick-panel{inset:auto;margin:0 0 10px 0;position-area:block-start span-inline-start;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}
+}
+@supports not (position-area:block-start){html.nb-store #nb-quick-panel{position:fixed;inset:auto var(--nb-panel-right,20px) var(--nb-panel-bottom,142px) auto;margin:0;z-index:1046}
+}
+html.nb-store #nb-quick-panel:is(:popover-open,.is-open){display:block;animation:nbFadeIn 150ms ease-out both}
+@media(prefers-reduced-motion:no-preference){html.nb-store #nb-quick-panel:is(:popover-open,.is-open){animation:nbGrow 240ms ease-out both,nbFadeIn 150ms ease-out both;animation:nbGrow 240ms linear(0,0.45 15%,1.08 35%,0.97 55%,1.01 75%,1) both,nbFadeIn 150ms ease-out both}
+}
+@keyframes nbGrow{from{scale:.92}
+}
+@keyframes nbFadeIn{from{opacity:0}
+}
+html.nb-store .nb-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:10px 14px;background:#dcf487;border-bottom:1.5px solid #242420}
+html.nb-store .nb-panel-title{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.35px;color:#242420}
+html.nb-store .nb-panel-title::before{content:'';width:10px;height:10px;border-radius:3px;background:#ff6a36;border:1px solid #242420;flex:0 0 10px}
+html.nb-store .nb-panel-close{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1.5px solid #242420;border-radius:7px;background:#fffefa;color:#242420;cursor:pointer;touch-action:manipulation;transition:transform 180ms ease,box-shadow 150ms ease}
+html.nb-store .nb-panel-body{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:11px;background:#fffefa;box-sizing:border-box}
+html.nb-store .nb-panel-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:52px;padding:9px 10px;border:1.5px solid #ddd9ce;border-radius:10px;background:#f7f5ee;color:#242420 !important;text-decoration:none !important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 150ms ease,border-color 150ms ease,box-shadow 150ms ease,background-color 150ms ease}
+html.nb-store .nb-panel-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border:1.5px solid #242420;border-radius:9px;transition:transform 160ms ease}
+html.nb-store .nb-ico-1{background:#ff6a36;color:#242420}
+html.nb-store .nb-ico-2{background:#dcf487;color:#242420}
+html.nb-store .nb-ico-3{background:#242420;color:#dcf487}
+html.nb-store .nb-ico-4{background:#914610;color:#fffefa}
+html.nb-store .nb-ico-5{background:#175d53;color:#fffefa}
+html.nb-store .nb-panel-copy{min-width:0;flex:1}
+html.nb-store .nb-panel-label{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px;font-weight:800;line-height:1.3;color:#242420}
+html.nb-store .nb-panel-hot-ico{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 15px;color:#ff6a36}
+html.nb-store .nb-panel-desc{margin-top:2px;font-size:11px;line-height:1.4;color:#6d6a5f;white-space:normal;word-break:break-word}
+html.nb-store .nb-panel-arrow{width:15px;height:15px;flex:0 0 15px;color:#8c887b;transition:transform 150ms ease,color 150ms ease}
+@media(hover:hover){html.nb-store .nb-panel-item:hover{background:#fffefa;border-color:#242420;transform:translateY(-2px);box-shadow:0 3px 0 #242420}
+html.nb-store .nb-panel-item:hover .nb-panel-ico{transform:scale(1.06)}
+html.nb-store .nb-panel-item:hover .nb-panel-arrow{transform:translateX(3px);color:#242420}
+html.nb-store .nb-panel-close:hover{transform:rotate(90deg);box-shadow:0 2px 0 #242420}
+}
+html.nb-store .nb-panel-item:active{transform:translateY(1px);box-shadow:none}
+@media(max-width:767px){html.nb-store .nb-dock-btn{min-height:44px;padding:9px 12px;font-size:13px}
+html.nb-store #nb-quick-panel{width:min(296px,calc(100vw - 24px));max-height:min(440px,var(--nb-panel-maxh,calc(100dvh - 124px)))}
+html.nb-store .nb-panel-head{padding:9px 12px}
+html.nb-store .nb-panel-body{padding:10px}
+html.nb-store .nb-panel-item{min-height:52px;padding:9px 10px}
+}
+@media(pointer:coarse){html.nb-store .nb-panel-close{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){html.nb-store .nb-dock-btn,html.nb-store .nb-dock-caret,html.nb-store .nb-panel-item,html.nb-store .nb-panel-ico,html.nb-store .nb-panel-arrow,html.nb-store .nb-panel-close{transition:none;transform:none}
+}
